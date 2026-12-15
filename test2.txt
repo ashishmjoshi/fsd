@@ -52,3 +52,70 @@ app.get('/admin', checkRole('admin'), (req, res) => res.send('Welcome Admin'));
 app.get('/user', checkRole('user'), (req, res) => res.send('Welcome User'));
 
 app.listen(3000);
+
+
+
+
+
+
+prg3:
+const express = require('express');
+const session = require('express-session');
+const app = express();
+
+app.use(session({ secret: 'vvce', resave: false, saveUninitialized: false }));
+
+app.get('/login', (req, res) => {
+  req.session.user = 'Admin';
+  res.send('Logged in');
+});
+
+app.get('/', (req, res) => {
+  if (req.session.user) {
+    req.session.visits = (req.session.visits || 0) + 1;
+    res.send('Visits: ' + req.session.visits);
+  } else {
+    res.send('Please login');
+  }
+});
+
+app.get('/logout', (req, res) => {
+  req.session.destroy();
+  res.send('Logged out');
+});
+
+app.listen(3000);
+
+
+
+
+
+prg4:
+
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const app = express();
+
+app.use(express.json());
+
+app.post('/login', (req, res) => {
+  if (req.body.username === 'admin' && req.body.password === '1234') {
+    const token = jwt.sign({ username: 'admin' }, 'vvce', { expiresIn: '1h' });
+    res.json({ token: token });
+  } else {
+    res.status(401).send('Invalid credentials');
+  }
+});
+
+app.get('/home', (req, res) => {
+  try {
+    const header = req.headers.authorization || '';
+    const token = header.split(' ')[1];
+    const data = jwt.verify(token, 'vvce');
+    res.send('Welcome ' + data.username);
+  } catch (err) {
+    res.status(401).send('Invalid or expired token');
+  }
+});
+
+app.listen(3000);
