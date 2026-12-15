@@ -29,3 +29,30 @@ app.get('/success', (req, res) => res.send('Login Successful! Welcome Student.')
 app.get('/failure', (req, res) => res.send('Invalid Username or Password'));
 
 app.listen(3000);
+
+
+
+
+
+
+prg 2:
+
+const express = require('express');
+const app = express();
+
+// Middleware: lets the request through only if the role matches
+function checkRole(role) {
+  return (req, res, next) => {
+    if (req.query.role === role) {
+      next();
+    } else {
+      res.send('Access Denied');
+    }
+  };
+}
+
+app.get('/', (req, res) => res.send('Welcome to Home Page'));
+app.get('/admin', checkRole('admin'), (req, res) => res.send('Welcome Admin'));
+app.get('/user', checkRole('user'), (req, res) => res.send('Welcome User'));
+
+app.listen(3000);
