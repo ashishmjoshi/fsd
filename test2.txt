@@ -1,1 +1,31 @@
+prg1:
+const express = require('express');
+const passport = require('passport');
+const app = express();
 
+app.use(express.json());
+app.use(passport.initialize());
+
+// 1. Custom strategy
+passport.use('local', {
+  authenticate(req) {
+    if (req.body.user === 'student' && req.body.password === '12345') {
+      this.success({ name: 'student' });
+    } else {
+      this.fail();
+    }
+  }
+});
+
+// 2. Login route (redirects based on result)
+app.post('/login', passport.authenticate('local', {
+  session: false,
+  successRedirect: '/success',
+  failureRedirect: '/failure'
+}));
+
+// 3. Redirect target pages
+app.get('/success', (req, res) => res.send('Login Successful! Welcome Student.'));
+app.get('/failure', (req, res) => res.send('Invalid Username or Password'));
+
+app.listen(3000);
