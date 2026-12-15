@@ -6,7 +6,6 @@ const app = express();
 app.use(express.json());
 app.use(passport.initialize());
 
-// 1. Custom strategy
 passport.use('local', {
   authenticate(req) {
     if (req.body.user === 'student' && req.body.password === '12345') {
@@ -17,14 +16,12 @@ passport.use('local', {
   }
 });
 
-// 2. Login route (redirects based on result)
 app.post('/login', passport.authenticate('local', {
   session: false,
   successRedirect: '/success',
   failureRedirect: '/failure'
 }));
 
-// 3. Redirect target pages
 app.get('/success', (req, res) => res.send('Login Successful! Welcome Student.'));
 app.get('/failure', (req, res) => res.send('Invalid Username or Password'));
 
@@ -40,7 +37,6 @@ prg 2:
 const express = require('express');
 const app = express();
 
-// Middleware: lets the request through only if the role matches
 function checkRole(role) {
   return (req, res, next) => {
     if (req.query.role === role) {
